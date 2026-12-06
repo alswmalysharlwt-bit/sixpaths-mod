@@ -1,0 +1,36 @@
+
+name: Build Six Paths Mod
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract project
+        run: unzip sixpaths-ultimate-forge-1.20.1-fixed-source.zip -d source
+
+      - name: Build JAR
+        run: |
+          cd source/sixpaths-work
+          chmod +x gradlew
+          ./gradlew clean build --no-daemon
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: SixPaths-JAR
+          path: source/sixpaths-work/build/libs/*.jar
+          
